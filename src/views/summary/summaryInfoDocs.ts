@@ -1,0 +1,141 @@
+import type { InfoPopoverContent } from '../../components/terminal';
+
+/**
+ * Plain-English InfoPopover definitions for every Strategy Summary metric.
+ * Strictly avoids hype or prohibited certainty language.
+ */
+export const SUMMARY_INFO: Record<string, InfoPopoverContent> = {
+  netPnl: {
+    title: 'Net P&L',
+    whatItIs: 'Total realized profit or loss after commissions, exchange fees, slippage, and swap (for CFDs).',
+    formula: 'Σ (Trade Gross P&L − Fees − Slippage + Swap)',
+    howToRead: 'Positive means the strategy finished above its starting capital over the tested period.',
+    commonTrap: 'A single large winner can inflate Net P&L while hiding weak everyday expectancy.',
+  },
+  expectancy: {
+    title: 'Expectancy per Trade',
+    whatItIs: 'Average dollar and R-multiple gain or loss expected per closed trade based on the sample.',
+    formula: 'E($) = Total Net P&L / N   |   E(R) = Mean(Net P&L / Initial Risk)',
+    howToRead: 'Must stay positive after realistic friction. Compare $ expectancy against 2× cost stress.',
+    commonTrap: 'R-multiple is only available when trades record an initial stop-loss risk.',
+  },
+  profitFactor: {
+    title: 'Profit Factor',
+    whatItIs: 'Ratio of total gross winning dollars to total gross losing dollars.',
+    formula: 'PF = Σ(Winning Trades) / |Σ(Losing Trades)|',
+    howToRead: '1.00 is break-even. Values above 1.30–1.50 offer more buffer for slippage and regime shifts.',
+    commonTrap: 'A strategy with zero losses has an undefined ratio — do not read it as infinite edge.',
+  },
+  winRate: {
+    title: 'Win Rate',
+    whatItIs: 'Percentage of closed trades that finished strictly positive after costs.',
+    formula: 'Win Rate = (Winning Trades / Total Closed Trades) × 100%',
+    howToRead: 'Always read alongside payoff ratio and expectancy. Low win rates can still work with large winners.',
+    commonTrap: 'High win rates paired with rare, oversized losses hide severe tail drawdown risk.',
+  },
+  maxDrawdown: {
+    title: 'Max Drawdown',
+    whatItIs: 'Largest peak-to-trough decline observed in the equity curve during the run.',
+    formula: 'Max DD = min_t (Equity_t − Running Peak_t) / Running Peak_t',
+    howToRead: 'Measures the worst historical pain suffered. Compare against your account and prop-firm limits.',
+    commonTrap: 'Historical max drawdown is a floor, not a ceiling — Monte Carlo tails are typically deeper.',
+  },
+  sharpe: {
+    title: 'Annualized Sharpe Ratio',
+    whatItIs: 'Excess return per unit of volatility, computed from the single daily return series.',
+    formula: 'Sharpe = (Mean(r_d) / Std(r_d)) × √periodsPerYear',
+    howToRead: 'Higher indicates smoother daily equity growth. Futures use 250 periods/year; CFDs require explicit input.',
+    commonTrap: 'Annualizing short histories or non-normal skewed returns exaggerates precision.',
+  },
+  tradeCount: {
+    title: 'Closed Trade Count',
+    whatItIs: 'Total number of completed round-trip trades inside the evaluated window.',
+    formula: 'N = count(closed trades)',
+    howToRead: 'Larger samples tighten confidence intervals. Below 30 trades, most ratios carry wide uncertainty.',
+    commonTrap: 'Backtest statistics from fewer than 20–30 trades are dominated by random chance.',
+  },
+  equityDrawdown: {
+    title: 'Equity Curve & Drawdown',
+    whatItIs: 'Cumulative account equity paired underneath with its underwater percentage decline from peak.',
+    formula: 'Underwater % = (Equity_t / Peak_t − 1) × 100%',
+    howToRead: 'In-sample (IS) and holdout windows are separated. Sealed holdout points stay hidden until unsealed.',
+    commonTrap: 'Inspecting the holdout curve during parameter tuning leaks information and biases validation.',
+  },
+  psr: {
+    title: 'Probabilistic Sharpe Ratio (PSR)',
+    whatItIs: 'Estimated probability that the true per-period Sharpe exceeds zero after adjusting for sample length, skewness, and fat tails.',
+    formula: 'PSR(0) = Φ( SR · √(T−1) / √(1 − γ₃·SR + ((γ₄−1)/4)·SR²) )',
+    howToRead: 'Closer to 100% means stronger confidence the observed Sharpe is not random noise.',
+    commonTrap: 'Negative skew and high kurtosis (γ₄ > 3) sharply lower PSR compared to a normal assumption.',
+  },
+  dsr: {
+    title: 'Deflated Sharpe Ratio (DSR)',
+    whatItIs: 'Multiple-testing adjusted PSR comparing the selected Sharpe against the expected maximum Sharpe from trying N variants.',
+    formula: 'DSR = PSR(SR₀),  SR₀ = √V · [(1−γ)Φ⁻¹(1−1/N) + γΦ⁻¹(1−1/(N·e))]',
+    howToRead: 'N is the raw count of logged distinct IS variants (not independent trials). Reliable only when N and T are meaningful and all trials are logged.',
+    commonTrap: 'Unlogged manual trials are invisible to DSR, making the reported probability look overly optimistic.',
+  },
+  bootstrap: {
+    title: 'Bootstrap 95% Intervals',
+    whatItIs: 'Resampled confidence bands estimating uncertainty around expectancy and profit factor.',
+    formula: '10,000 resamples with replacement across closed-trade outcomes',
+    howToRead: 'If the 95% lower bound for expectancy remains above $0, the edge is less likely to be luck.',
+    commonTrap: 'Standard i.i.d. resampling assumes trades are independent and does not capture regime clustering.',
+  },
+  monteCarlo: {
+    title: 'Monte Carlo Drawdown Range',
+    whatItIs: 'Simulated distribution of maximum drawdowns when trade order is reshuffled.',
+    formula: 'P50 / P95 / P99 percentiles across simulated trade sequences',
+    howToRead: 'Size capital to withstand the P95 tail drawdown rather than only the single historical path.',
+    commonTrap: 'Shuffling ignores serial correlation — losing streaks in real trading can cluster even tighter.',
+  },
+  costStress: {
+    title: 'Cost Stress & Break-Even Ticks',
+    whatItIs: 'Re-prices every trade under higher fees, extra slippage ticks, and wider spreads (for CFDs).',
+    formula: 'Break-even ticks = Σ Net P&L / (2 · tickValue · Σ qty)',
+    howToRead: 'Shows how many extra ticks of friction per side the strategy can absorb before turning flat.',
+    commonTrap: 'Scalping edges that vanish at 1 extra tick per side rarely survive live market impact.',
+  },
+  concentration: {
+    title: 'Outlier Concentration',
+    whatItIs: 'Recomputes net P&L and expectancy after removing the best 1, 3, 5 trades, top 5%, or best month.',
+    formula: 'Remaining Expectancy = (Net P&L − Top K Winners) / (N − K)',
+    howToRead: 'If expectancy collapses after dropping the top 3 winners, performance depends heavily on rare outliers.',
+    commonTrap: 'Trend strategies naturally lean on larger winners, so judge alongside sample size and hit rate.',
+  },
+  walkForward: {
+    title: 'Walk-Forward Efficiency',
+    whatItIs: 'Compares out-of-sample (OOS) annualized or window performance to in-sample (IS) optimization.',
+    formula: 'WFE = Avg OOS Metric / Avg IS Metric',
+    howToRead: 'Consistent OOS profitability across rolling windows matters more than a single peaked IS run.',
+    commonTrap: 'Missing walk-forward data means parameter drift across time has not been tested yet.',
+  },
+  paramStability: {
+    title: 'Parameter Stability',
+    whatItIs: 'Measures how well 1-step neighbouring parameter settings hold up around the selected optimum.',
+    formula: 'Stability = Mean(1-step Neighbours) / Chosen Value',
+    howToRead: 'A broad plateau (≥ 0.70) is far more resilient than a narrow isolated spike.',
+    commonTrap: 'Picking the single tallest cell on a heatmap usually reflects historical noise.',
+  },
+  propFirm: {
+    title: 'Prop Firm Simulation',
+    whatItIs: 'Monte Carlo evaluation sampling historical daily P&L buckets against chosen profit target, max drawdown, and daily loss rules.',
+    formula: 'Conservative check: daily loss limit tested before max drawdown each simulated day',
+    howToRead: 'Check both Pass Probability and Headroom relative to your worst historical day and drawdown.',
+    commonTrap: 'Requires at least 3 closed trades and 2 distinct trading days; assumes future volatility mirrors the sample.',
+  },
+  strategyCard: {
+    title: 'Strategy Card',
+    whatItIs: 'Plain-English summary of entry, exit, stop, target, sizing, session rules, parameters, and execution costs.',
+    formula: 'Directly read from saved strategy metadata and frozen run config',
+    howToRead: 'Missing descriptions appear as Not available rather than guessed text.',
+    commonTrap: 'Verify stop/target rules inside code if they are not declared as structured parameters.',
+  },
+  nextTests: {
+    title: 'What to Test Next',
+    whatItIs: 'Deterministic checklist generated strictly from failed, warning, or missing Evidence Scorecard checks.',
+    formula: 'Fixed lookup rules sorted HIGH (FAIL) → MEDIUM (WARNING) → INFO (MISSING)',
+    howToRead: 'Use these concrete checks to prioritize your next round of research before committing capital.',
+    commonTrap: 'No automated text generation is used; passing all checks still does not predict future returns.',
+  },
+};

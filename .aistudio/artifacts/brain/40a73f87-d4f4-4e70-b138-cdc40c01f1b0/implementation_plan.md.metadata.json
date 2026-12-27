@@ -1,0 +1,6 @@
+{
+  "summary":  "Implementation plan for the IRIDIUM663 QUANT LAB reliability pass covering roll missing-price failures, pre-run data gate, full-equity single-source reconciliation, no-look-ahead invariance testing, hand-calculated end-to-end tests, and a consolidated Data & Run Health panel.",
+  "updatedAt":  "2026-12-24T11:54:19.124023241Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

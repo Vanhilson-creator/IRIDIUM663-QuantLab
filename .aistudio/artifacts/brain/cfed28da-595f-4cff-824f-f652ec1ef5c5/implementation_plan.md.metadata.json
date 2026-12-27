@@ -1,0 +1,6 @@
+{
+  "summary":  "Staged implementation plan to add US Equities & ETFs via Alpaca (SIP/IEX historical bars with caching, corporate actions, equity execution/margin under current FINRA Rule 4210 intraday margin rules replacing legacy $25k PDT, watchlists & portfolio risk, read-only live paper feed, read-only fill import journal, golden tests, and full Market Data to Backtest workflow) without altering existing futures or CFD results.",
+  "updatedAt":  "2026-12-25T13:33:57.597880942Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

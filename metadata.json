@@ -1,0 +1,6 @@
+{
+  "name": "IRIDIUM663 QUANT LAB",
+  "description": "Institutional quantitative research, strategy development, event-driven backtesting, optimization, and portfolio analytics workstation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

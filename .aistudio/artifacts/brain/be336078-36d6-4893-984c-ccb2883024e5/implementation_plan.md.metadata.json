@@ -1,0 +1,6 @@
+{
+  "summary":  "Staged implementation plan for Unified Strategy Format, missing strategy presets (skipping existing duplicates), Exit Mode control (target vs EOD flatten), server-side plain-English editing via structured AI translation, version history with side-by-side compare/undo/DSR logging, safety checks, and deterministic golden tests.",
+  "updatedAt":  "2026-12-26T09:55:02.288593268Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

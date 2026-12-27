@@ -17,6 +17,9 @@ export interface PanelProps {
   children: React.ReactNode;
 }
 
+/** True for content inside a maximized panel, so canvas charts can size themselves. */
+export const PanelMaximizedContext = React.createContext(false);
+
 /**
  * Titled institutional panel with collapse and maximize controls.
  * Flat border, title bar in theme titleBar color with accent title.
@@ -124,7 +127,7 @@ export const Panel: React.FC<PanelProps> = ({
             className={`min-w-0 ${maximized ? 'flex-1 overflow-auto' : ''} ${bodyClassName}`}
             style={{ padding: bodyClassName.includes('p-0') ? undefined : 'var(--t-pad-y) var(--t-pad-x)' }}
           >
-            {children}
+            <PanelMaximizedContext.Provider value={maximized}>{children}</PanelMaximizedContext.Provider>
           </div>
         )}
 

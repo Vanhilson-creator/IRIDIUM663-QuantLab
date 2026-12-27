@@ -34,7 +34,10 @@ export const BacktestsView: React.FC = () => {
   } = useWorkspace();
 
   const [tab, setTab] = useState<BtTab>('runner');
-  const [strategyId, setStrategyId] = useState(meta.strategies[0]?.id || '');
+  const [strategyId, setStrategyId] = useState(() => {
+    const last = localStorage.getItem('iridium663_bt_strategy');
+    return meta.strategies.find((s) => s.id === last)?.id || meta.strategies[0]?.id || '';
+  });
   const [datasetId, setDatasetId] = useState(meta.datasets[0]?.id || '');
   const [label, setLabel] = useState('');
   const [initialCapital, setInitialCapital] = useState(meta.settings.defaultInitialCapital);

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PanelMaximizedContext } from './terminal/Panel';
 import {
   AreaSeries,
   BarSeries,
@@ -92,6 +93,8 @@ interface CandlestickChartProps {
   timezone: string;
   sourceLabel: string;
   height?: number;
+  /** Rows of charts sharing a maximized panel. */
+  maximizedRows?: number;
   signals?: ChartSignalMarker[];
   priceLines?: ChartPriceLine[];
   defaultEma?: boolean;
@@ -274,6 +277,7 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
   timezone,
   sourceLabel,
   height = 360,
+  maximizedRows = 1,
   signals = [],
   priceLines = [],
   defaultEma = true,
@@ -352,11 +356,17 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
     isForming?: boolean;
   } | null>(null);
 
+  const inMaximizedPanel = React.useContext(PanelMaximizedContext);
   const effectiveHeight = useMemo(() => {
+    if (!isFullscreen && inMaximizedPanel) {
+      // 44px panel chrome; 108px chart toolbar and legend per row
+      const fit = Math.floor((window.innerHeight - 44) / maximizedRows) - 108 - (oscillator !== 'off' ? 124 : 0);
+      return Math.max(height, fit);
+    }
     if (!isFullscreen) return height;
     const oscReserve = oscillator !== 'off' ? 136 : 0;
     return Math.max(320, window.innerHeight - 118 - oscReserve);
-  }, [isFullscreen, height, oscillator]);
+  }, [isFullscreen, height, oscillator, inMaximizedPanel, maximizedRows]);
 
   useEffect(() => {
     followLiveRef.current = followLive;

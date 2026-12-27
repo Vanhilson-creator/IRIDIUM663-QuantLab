@@ -99,10 +99,14 @@ export const BacktestConfigPanel: React.FC<BacktestConfigPanelProps> = (props) =
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
-          <label className="block text-[10px] uppercase text-[var(--t-muted)] mb-1">Strategy Version</label>
+          <label className="block text-[10px] uppercase text-[var(--t-muted)] mb-1">Strategy Version (Python: size, stops and daily limits come from the strategy)</label>
           <select value={strategyId} onChange={(e) => props.setStrategyId(e.target.value)} className="term-input w-full">
-            {strategies.map((s) => (
-              <option key={s.id} value={s.id}>{s.name} (v{s.versions[0]?.version})</option>
+            {[true, false].map((mine) => (
+              <optgroup key={String(mine)} label={mine ? 'My Python strategies' : 'Built-in'}>
+                {strategies.filter((s) => Boolean((s.versions[0] as any)?.python) === mine).map((s) => (
+                  <option key={s.id} value={s.id}>{s.name} (v{s.versions[0]?.version})</option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </div>

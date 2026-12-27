@@ -300,6 +300,7 @@ export const ResearchQuadTab: React.FC<ResearchQuadTabProps> = ({
                 timezone={slotDs.timezone}
                 sourceLabel={`PANE ${slotIdx + 1} · ${slotDs.sourceType === 'imported' ? 'FEED/CSV' : 'SYNTH'} · ${lastBar ? `${fmtPx(lastBar.close)} (${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%)` : 'LOADING'}`}
                 height={270}
+                maximizedRows={2}
                 defaultEma={slotIdx === 0 || slotIdx === 2}
                 defaultVwap={slotIdx === 1}
                 defaultBb={slotIdx === 3}

@@ -172,6 +172,7 @@ interface WorkspaceContextValue {
   runCollectorNow: (id: string, silent?: boolean) => Promise<void>;
 
   // Strategy helpers
+  savePythonStrategy: (name: string, code: string, m: Record<string, any>) => void;
   saveStrategyVersion: (
     strategyId: string,
     code: string,
@@ -1229,6 +1230,22 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     pushToast(`Restored ${strat.name} to v${target.version} (full history preserved for DSR & audit).`, 'info');
   }, [meta, persistMeta, pushToast]);
 
+  const createStrategyRef = useRef<any>(null);
+  const savePythonStrategy = useCallback((name: string, code: string, m: Record<string, any>) => {
+    const existing = metaRef.current.strategies.find((x: any) => x.name === name && x.versions[0]?.python);
+    const base: any = existing ?? createStrategyRef.current(name, 'Python strategy', 'custom', { code, warmupBars: 20 });
+    const n = existing ? base.versions.length + 1 : 1;
+    const stamp = JSON.stringify([code, m]);
+    const hash = Array.from(stamp).reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
+    const verId = `${base.id}-py${n}`;
+    const version = { ...base.versions[0], id: verId, version: `${n}.0`, code, codeHash: `py-${(hash >>> 0).toString(16)}`,
+      createdAtUtc: new Date().toISOString(), python: { code, m } };
+    const updated = { ...base, activeVersionId: verId, versions: existing ? [version, ...base.versions] : [version] };
+    persistMeta({ ...metaRef.current, strategies: [updated, ...metaRef.current.strategies.filter((x) => x.id !== base.id)] });
+    try { localStorage.setItem('iridium663_bt_strategy', base.id); } catch { /* ignore */ }
+    pushToast(`Saved "${name}" v${n}. Load it in the Backtest tab.`, 'info');
+  }, [persistMeta, pushToast]);
+
   const createStrategy = useCallback((
     name: string,
     description: string,
@@ -1314,6 +1331,7 @@ return null;`;
     pushToast(`Created custom strategy "${name}".`, 'success');
     return strat;
   }, [meta, persistMeta, pushToast]);
+  createStrategyRef.current = createStrategy;
 
   const deleteStrategy = useCallback((strategyId: string) => {
     if (meta.strategies.length <= 1) {
@@ -1681,10 +1699,41 @@ return null;`;
         }
       });
 
+    // Python strategies carry their own trade management and run in the Python worker.
+    const py = (version as any).python as { code: string; m: Record<string, any> } | undefined;
+    const runPython = (): Promise<RunBacktestOutput> =>
+      new Promise((resolve, reject) => {
+        const worker = new Worker(new URL('../python/py.worker.ts', import.meta.url), { type: 'module' });
+        activeWorkerRef.current = worker;
+        const finish = () => { worker.terminate(); if (activeWorkerRef.current === worker) activeWorkerRef.current = null; };
+        worker.onerror = (e) => { finish(); reject(new Error(e.message)); };
+        worker.onmessage = ({ data }) => {
+          finish();
+          if (data.logs?.length) console.log(data.logs.join('\n'));
+          if (data.error) return reject(new Error(data.error));
+          if (data.logs?.length) pushToast(String(data.logs[data.logs.length - 1]), 'info');
+          resolve(data.res);
+        };
+        const m = py!.m;
+        const cap = runPayload.config.initialCapital;
+        worker.postMessage({ code: py!.code, m, opts: { ...runPayload, config: {
+          ...runPayload.config,
+          positionSize: m.qty,
+          maxTradesPerDay: m.maxTrades,
+          maxDailyLoss: m.dayLossUnit === 'pct' ? (cap * m.dayLoss) / 100 : m.dayLoss,
+          sessionFilter: 'ALL',
+        } } });
+      });
     let result: RunBacktestOutput;
     try {
-      result = await runInWorker();
+      result = await (py ? runPython() : runInWorker());
     } catch {
+      if (py) {
+        setActiveJob(null);
+        activeJobIdRef.current = null;
+        pushToast(`Python strategy failed: ${String((null as any)?.message ?? '')}`, 'error');
+        return null;
+      }
       if (isHalted(jobDesk) || cancelFlagRef.current) {
         activeJobIdRef.current = null;
         setActiveJob(null);
@@ -1879,6 +1928,7 @@ return null;`;
         removeAutoCollector,
         clearCollectorLog,
         runCollectorNow,
+        savePythonStrategy,
         saveStrategyVersion,
         saveStrategySpecVersion,
         restoreStrategyVersion,

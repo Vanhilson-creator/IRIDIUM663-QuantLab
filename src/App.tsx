@@ -9,6 +9,7 @@ import { OverviewView } from './views/OverviewView';
 import { MarketDataView } from './views/MarketDataView';
 import { ResearchLabView } from './views/ResearchLabView';
 import { StrategiesView } from './views/StrategiesView';
+import { PythonStrategyView } from "./python/PythonStrategyView";
 import { BacktestsView } from './views/BacktestsView';
 import { StrategySummaryView } from './views/StrategySummaryView';
 import { AnalyticsView } from './views/AnalyticsView';
@@ -1443,7 +1444,7 @@ const TerminalShell: React.FC = () => {
               )}
               {cfdScreen === 'optimization' && <OptimizationView envMode="cfd" />}
               {cfdScreen === 'portfolio' && <PortfolioView envMode="cfd" />}
-              {cfdScreen === 'strategies' && <StrategiesView envMode="cfd" />}
+              {cfdScreen === 'strategies' && <PythonStrategyView />}
               {cfdScreen === 'analytics' && (
                 <AnalyticsView
                   envMode="cfd"
@@ -1494,7 +1495,7 @@ const TerminalShell: React.FC = () => {
               )}
               {equityScreen === 'optimization' && <OptimizationView />}
               {equityScreen === 'portfolio' && <PortfolioView />}
-              {equityScreen === 'strategies' && <StrategiesView />}
+              {equityScreen === 'strategies' && <PythonStrategyView />}
               {equityScreen === 'analytics' && (
                 <AnalyticsView
                   envMode="equity"
@@ -1512,7 +1513,7 @@ const TerminalShell: React.FC = () => {
               {navScreen === 'overview' && <OverviewView />}
               {navScreen === 'data' && <MarketDataView />}
               {navScreen === 'research' && <ResearchLabView />}
-              {navScreen === 'strategies' && <StrategiesView />}
+              {navScreen === 'strategies' && <PythonStrategyView />}
               {navScreen === 'backtests' && <BacktestsView />}
               {navScreen === 'summary' && (
                 <StrategySummaryView
